@@ -1,0 +1,11 @@
+<section class="create">
+    <div class="create__row">
+        <input class="input" type="text" placeholder="Task title" [value]="title"
+            (input)="title = $any($event.target).value" />
+
+        <button type="button" class="btn" (click)="create()">Add</button>
+    </div>
+
+    <textarea class="textarea" placeholder="Description (optional)" [value]="description"
+        (input)="description = $any($event.target).value"></textarea>
+</section>

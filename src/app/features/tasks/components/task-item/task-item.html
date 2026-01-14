@@ -1,0 +1,24 @@
+<p>task-item works!</p>
+<article class="card">
+    <div class="card__top">
+        <div>
+            <div class="title">{{ task.title }}</div>
+
+            @if (task.description) {
+            <div class="desc">{{ task.description }}</div>
+            }
+        </div>
+
+        <button type="button" class="btn btn--danger" (click)="onDelete()">Delete</button>
+    </div>
+
+    <div class="card__bottom">
+        <span class="badge">Status: {{ task.status }}</span>
+
+        <div class="actions">
+            <button type="button" class="btn" (click)="setStatus('todo')">Todo</button>
+            <button type="button" class="btn" (click)="setStatus('doing')">Doing</button>
+            <button type="button" class="btn" (click)="setStatus('done')">Done</button>
+        </div>
+    </div>
+</article>

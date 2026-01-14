@@ -1,0 +1,14 @@
+<main class="page">
+    <h1 class="page__title">Tasks</h1>
+
+    <app-task-create (createRequested)="onCreateRequested($event)" />
+
+    <section class="page__list">
+        @if (tasks.length === 0) {
+        <p class="empty">No tasks yet. Create one above.</p>
+        } @else {
+        <app-task-list [tasks]="tasks" (deleteRequested)="onDeleteRequested($event)"
+            (statusChanged)="onStatusChanged($event)" />
+        }
+    </section>
+</main>

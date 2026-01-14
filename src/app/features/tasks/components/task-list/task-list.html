@@ -1,0 +1,8 @@
+<ul class="list">
+    @for (t of tasks; track t.id) {
+    <li class="list__item">
+        <app-task-item [task]="t" (deleteRequested)="onDeleteRequested($event)"
+            (statusChanged)="onStatusChanged($event)" />
+    </li>
+    }
+</ul>

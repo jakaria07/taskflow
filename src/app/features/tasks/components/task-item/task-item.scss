@@ -1,0 +1,53 @@
+.card {
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 12px;
+    background: #ffffff;
+}
+
+.card__top {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.title {
+    font-weight: 700;
+}
+
+.desc {
+    margin-top: 4px;
+    color: #6b7280;
+    font-size: 13px;
+}
+
+.card__bottom {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.badge {
+    font-size: 12px;
+    color: #374151;
+}
+
+.actions {
+    display: flex;
+    gap: 8px;
+}
+
+.btn {
+    padding: 6px 10px;
+    border: 1px solid #e5e7eb;
+    background: #f9fafb;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.btn--danger {
+    background: #fee2e2;
+    border-color: #fecaca;
+}
