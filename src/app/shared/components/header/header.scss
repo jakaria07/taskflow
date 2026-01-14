@@ -1,10 +1,32 @@
 .header {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    padding: 1rem 2rem;
-    background: #f8f9fa;
-    border-bottom: 1px solid #dee2e6;
+    justify-content: space-between;
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-surface);
+}
+
+.brand__title {
+    font-weight: 800;
+}
+
+.brand__subtitle {
+    font-size: 12px;
+    color: var(--color-muted);
+}
+
+.btn {
+    padding: 8px 12px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    border-radius: var(--radius);
+    cursor: pointer;
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 .brand h1 {
