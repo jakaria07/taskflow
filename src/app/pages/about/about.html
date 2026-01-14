@@ -1,1 +1,22 @@
-<p>about works!</p>
+<main class="page">
+    <h1>About</h1>
+    <p>TaskFlow is a learning project. This page also contains a simple form.</p>
+
+    <form #f="ngForm" (ngSubmit)="submit()" class="card">
+        <label class="label">
+            Your name
+            <input class="input" name="name" required [(ngModel)]="name" />
+        </label>
+
+        <label class="label">
+            Message
+            <textarea class="textarea" name="message" required [(ngModel)]="message"></textarea>
+        </label>
+
+        <button type="submit" class="btn" [disabled]="f.invalid">Send</button>
+    </form>
+
+    @if (lastSubmitted) {
+    <p class="note">Last submitted by: {{ lastSubmitted }}</p>
+    }
+</main>
