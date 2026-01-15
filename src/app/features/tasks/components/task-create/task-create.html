@@ -1,11 +1,42 @@
 <section class="create">
-    <div class="create__row">
-        <input class="input" type="text" placeholder="Task title" [value]="title"
-            (input)="title = $any($event.target).value" />
+    <form class="create__form" [formGroup]="form" (ngSubmit)="create()">
+        <div class="create__row">
+            <input class="input" type="text" placeholder="Task title" formControlName="title" />
 
-        <button type="button" class="btn" (click)="create()">Add</button>
-    </div>
+            <button type="submit" class="btn" [disabled]="form.invalid">Add</button>
+        </div>
 
-    <textarea class="textarea" placeholder="Description (optional)" [value]="description"
-        (input)="description = $any($event.target).value"></textarea>
+        @if (title.invalid && (title.touched || submitted)) {
+        <div class="error">
+            @if (title.errors?.['required']) { <span>Title is required.</span> }
+            @if (title.errors?.['minlength']) { <span>Title must be at least 3 characters.</span> }
+        </div>
+        }
+
+        <textarea class="textarea" placeholder="Description (optional)" formControlName="description"></textarea>
+
+        <div class="tags" formArrayName="tags">
+            <div class="tags__header">
+                <span>Tags</span>
+                <button type="button" class="btn" (click)="addTag()">Add tag</button>
+            </div>
+        
+            @for (c of tags.controls; track $index) {
+            <div class="tags__row">
+                <input class="input" placeholder="tag" [formControlName]="$index" />
+                <button type="button" class="btn" (click)="removeTag($index)">Remove</button>
+            </div>
+            }
+        </div>
+
+        <div class="hint">
+            {{ form.controls.description.value.length }}/200
+        </div>
+        
+        @if (form.controls.description.invalid && (form.controls.description.touched || submitted)) {
+        <div class="error">
+            @if (form.controls.description.errors?.['maxlength']) { <span>Description is too long.</span> }
+        </div>
+        }
+    </form>
 </section>

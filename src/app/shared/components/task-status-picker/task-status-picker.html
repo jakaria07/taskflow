@@ -1,0 +1,16 @@
+<div class="picker">
+    <button type="button" class="picker__btn" [class.picker__btn--active]="value === 'todo'" [disabled]="disabled"
+        (click)="select('todo')">
+        Todo
+    </button>
+
+    <button type="button" class="picker__btn" [class.picker__btn--active]="value === 'doing'" [disabled]="disabled"
+        (click)="select('doing')">
+        Doing
+    </button>
+
+    <button type="button" class="picker__btn" [class.picker__btn--active]="value === 'done'" [disabled]="disabled"
+        (click)="select('done')">
+        Done
+    </button>
+</div>

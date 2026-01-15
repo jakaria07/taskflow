@@ -1,0 +1,23 @@
+.picker {
+    display: inline-flex;
+    gap: 8px;
+}
+
+.picker__btn {
+    padding: 8px 10px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    cursor: pointer;
+}
+
+.picker__btn--active {
+    background: var(--color-primary);
+    color: var(--color-primary-contrast);
+    border-color: var(--color-primary);
+}
+
+.picker__btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
