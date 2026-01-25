@@ -1,76 +1,101 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable, finalize, map } from 'rxjs';
 import { Task, TaskStatus } from '../../../../shared/models/task.model';
-import { TaskApiService } from './task-api';  // adjust filename if needed (task-api.ts or task-api.service.ts)
+import { TaskApiService, TaskCreateDto } from './task-api'; // adjust extension if needed
+import { getHttpErrorMessage } from '../../../shared/http/http-error-message';
 
 @Injectable({
   providedIn: 'root',
 })
 export class TaskStoreService {
-  // ── This is the missing piece ──
   private readonly tasksSubject = new BehaviorSubject<Task[]>([]);
-
-  // Public observable that components subscribe to / convert to signal
   readonly tasks$: Observable<Task[]> = this.tasksSubject.asObservable();
 
-  // Loading state
   private readonly loadingSubject = new BehaviorSubject<boolean>(false);
   readonly loading$: Observable<boolean> = this.loadingSubject.asObservable();
 
-  // Error state
   private readonly errorSubject = new BehaviorSubject<string | null>(null);
   readonly error$: Observable<string | null> = this.errorSubject.asObservable();
 
   constructor(private readonly api: TaskApiService) {}
 
-  load(): void {
+  load(opts?: { status?: TaskStatus; q?: string }): void {
     this.loadingSubject.next(true);
     this.errorSubject.next(null);
 
     this.api
-      .getAll()
+      .getAll(opts)
       .pipe(finalize(() => this.loadingSubject.next(false)))
       .subscribe({
-        next: (tasks) => this.tasksSubject.next(tasks),     // ← now tasksSubject exists
-        error: () => this.errorSubject.next('Failed to load tasks'),
+        next: (tasks) => this.tasksSubject.next(tasks),
+        error: (err) => this.errorSubject.next(getHttpErrorMessage(err)),
       });
   }
 
-  // Create new task (local only for now)
-  create(request: { title: string; description?: string }): void {
-    const newTask: Task = {
-      id: 'temp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8),
-      title: request.title,
-      description: request.description ?? '',
+  create(req: { title: string; description?: string }): void {
+    this.loadingSubject.next(true);
+    this.errorSubject.next(null);
+
+    const dto: TaskCreateDto = {
+      title: req.title,
+      description: req.description ?? '',
       status: 'todo' as TaskStatus,
-      createdAtIso: new Date().toISOString(),
+      // Remove createId() — let backend generate ID
+      // createdAtIso will be set by server (or keep if API allows)
     };
 
-    const current = this.tasksSubject.value;
-    this.tasksSubject.next([...current, newTask]);
+    this.api
+      .create(dto)
+      .pipe(finalize(() => this.loadingSubject.next(false)))
+      .subscribe({
+        next: (createdTask) => {
+          const current = this.tasksSubject.value;
+          this.tasksSubject.next([createdTask, ...current]);
+        },
+        error: (err) => this.errorSubject.next(getHttpErrorMessage(err)),
+      });
   }
 
-  // Delete task
-  delete(id: string): void {
-    const current = this.tasksSubject.value;
-    this.tasksSubject.next(current.filter(t => t.id !== id));
-  }
-
-  // Change status
   setStatus(id: string, status: TaskStatus): void {
-    const current = this.tasksSubject.value;
-    this.tasksSubject.next(
-      current.map(t => (t.id === id ? { ...t, status } : t))
-    );
+    this.loadingSubject.next(true);
+    this.errorSubject.next(null);
+
+    this.api
+      .patch(id, { status })
+      .pipe(finalize(() => this.loadingSubject.next(false)))
+      .subscribe({
+        next: (updatedTask) => {
+          this.tasksSubject.next(
+            this.tasksSubject.value.map((t) => (t.id === id ? updatedTask : t))
+          );
+        },
+        error: (err) => this.errorSubject.next(getHttpErrorMessage(err)),
+      });
   }
 
-  // Counts derived from tasks$
+  delete(id: string): void {
+    this.loadingSubject.next(true);
+    this.errorSubject.next(null);
+
+    this.api
+      .delete(id)
+      .pipe(finalize(() => this.loadingSubject.next(false)))
+      .subscribe({
+        next: () => {
+          this.tasksSubject.next(this.tasksSubject.value.filter((t) => t.id !== id));
+        },
+        error: (err) => this.errorSubject.next(getHttpErrorMessage(err)),
+      });
+    // ← Removed extra }); here — this was causing syntax error
+  }
+
+  // ── Fixed: Proper counts$ without syntax error ──
   readonly counts$ = this.tasks$.pipe(
-    map(tasks => ({
+    map((tasks) => ({
       total: tasks.length,
-      todo: tasks.filter(t => t.status === 'todo').length,
-      doing: tasks.filter(t => t.status === 'doing').length,
-      done: tasks.filter(t => t.status === 'done').length,
+      todo: tasks.filter((t) => t.status === 'todo').length,
+      doing: tasks.filter((t) => t.status === 'doing').length,
+      done: tasks.filter((t) => t.status === 'done').length,
     }))
   );
 }

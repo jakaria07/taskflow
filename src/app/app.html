@@ -179,6 +179,12 @@
     }
   }
 </style>
+
+@if (isLoading()) {
+<div style="position: fixed; top: 0; left: 0; right: 0; padding: 6px; background: #111; color: #fff; z-index: 9999;">
+  Loading...
+</div>
+}
 <app-header></app-header>
 
 

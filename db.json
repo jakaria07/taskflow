@@ -1,0 +1,17 @@
+{
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Learn HttpClient",
+      "description": "TaskFlow Chapter 13",
+      "status": "todo",
+      "createdAtIso": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "t2",
+      "title": "Add interceptors",
+      "status": "doing",
+      "createdAtIso": "2026-01-02T00:00:00.000Z"
+    }
+  ]
+}

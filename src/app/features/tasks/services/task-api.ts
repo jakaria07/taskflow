@@ -1,53 +1,47 @@
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, delay, of } from 'rxjs';
-import { Task } from '../../../../shared/models/task.model';
+import { Observable } from 'rxjs';
+import { Task, TaskStatus } from '../../../../shared/models/task.model';
 import { TASKFLOW_API_BASE_URL } from '../../../shared/tokens/api-base-url.token';
 
-const MOCK_TASKS: Task[] = [
-  {
-    id: 't1',
-    title: 'Mock: Learn HttpClient',
-    description: 'Chapter 13 এ real API connect করবো',
-    status: 'todo',
-    createdAtIso: new Date().toISOString(),
-  },
-  {
-    id: 't2',
-    title: 'Mock: Add interceptors',
-    status: 'doing',
-    createdAtIso: new Date().toISOString(),
-  },
-  // Add one more so you can test details page
-  {
-    id: 't3',
-    title: 'Mock: Implement Task Details page',
-    description: 'Resolver + details component',
-    status: 'done',
-    createdAtIso: new Date().toISOString(),
-  }
-];
+// ── FIXED: Only fields the client should provide ──
+export type TaskCreateDto = {
+  title: string;
+  description?: string;
+  status?: TaskStatus;   // optional — defaults to 'todo' if you want
+};
+
+export type TaskPatchDto = Partial<Pick<Task, 'title' | 'description' | 'status'>>;
 
 @Injectable({
   providedIn: 'root',
 })
 export class TaskApiService {
+  private readonly http = inject(HttpClient);
   private readonly baseUrl = inject(TASKFLOW_API_BASE_URL);
-  getAll(): Observable<Task[]> {
-    return of(MOCK_TASKS).pipe(delay(400));
+
+  getAll(opts?: { status?: TaskStatus; q?: string }): Observable<Task[]> {
+    let params = new HttpParams();
+
+    if (opts?.status) params = params.set('status', opts.status);
+    if (opts?.q) params = params.set('q', opts.q);
+
+    return this.http.get<Task[]>(`${this.baseUrl}/tasks`, { params });
   }
 
-  // ── Add this method for the resolver ──
   getById(id: string): Observable<Task> {
-    const task = MOCK_TASKS.find(t => t.id === id);
+    return this.http.get<Task>(`${this.baseUrl}/tasks/${id}`);
+  }
 
-    if (task) {
-      return of(task).pipe(delay(300)); // simulate network
-    }
+  create(dto: TaskCreateDto): Observable<Task> {
+    return this.http.post<Task>(`${this.baseUrl}/tasks`, dto);
+  }
 
-    // Simulate 404 — resolver will catch and redirect
-    return of(null as any).pipe(
-      delay(300),
-      // You can throw error here instead if you prefer
-    );
+  patch(id: string, dto: TaskPatchDto): Observable<Task> {
+    return this.http.patch<Task>(`${this.baseUrl}/tasks/${id}`, dto);
+  }
+
+  delete(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/tasks/${id}`);
   }
 }

@@ -3,15 +3,20 @@ import { PreloadAllModules, provideRouter, withPreloading } from '@angular/route
 
 import { routes } from './app.routes';
 import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { TASKFLOW_API_BASE_URL } from './shared/tokens/api-base-url.token';
+import { httpLoggingInterceptor } from './shared/http/interceptors/http-logging.interceptor';
+import { authInterceptor } from './shared/http/interceptors/auth.interceptor';
+import { loadingInterceptor } from './shared/http/interceptors/loading.interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    { provide: TASKFLOW_API_BASE_URL, useValue: 'http://localhost:3001'},
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes, withPreloading(PreloadAllModules)),
     provideClientHydration(withEventReplay()),
-    provideHttpClient()
+    provideHttpClient(withFetch(),
+      withInterceptors([loadingInterceptor, authInterceptor, httpLoggingInterceptor]),
+    ),
+    { provide: TASKFLOW_API_BASE_URL, useValue: 'http://localhost:3001' },
   ]
 };
