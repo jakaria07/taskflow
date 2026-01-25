@@ -1,14 +1,26 @@
-<main class="page">
-    <h1 class="page__title">Tasks</h1>
+<section class="page">
+    <h2 class="page__title">Tasks</h2>
 
-    <app-task-create (createRequested)="onCreateRequested($event)" />
+    @if (counts(); as c) {
+    <div class="stats">
+        <span>Total: {{ c.total }}</span>
+        <span>Todo: {{ c.todo }}</span>
+        <span>Doing: {{ c.doing }}</span>
+        <span>Done: {{ c.done }}</span>
+    </div>
+    }
 
-    <section class="page__list">
-        @if (tasks.length === 0) {
-        <p class="empty">No tasks yet. Create one above.</p>
-        } @else {
-        <app-task-list [tasks]="tasks" (deleteRequested)="onDeleteRequested($event)"
-            (statusChanged)="onStatusChanged($event)" />
-        }
-    </section>
-</main>
+    <div class="filters">
+        <button type="button" class="btn" (click)="setFilter('all')">All</button>
+        <button type="button" class="btn" (click)="setFilter('todo')">Todo</button>
+        <button type="button" class="btn" (click)="setFilter('doing')">Doing</button>
+        <button type="button" class="btn" (click)="setFilter('done')">Done</button>
+    </div>
+
+    <app-task-create (createRequested)="onCreateRequested($event)"></app-task-create>
+
+    <app-task-list [tasks]="filteredTasks()" (deleteRequested)="onDeleteRequested($event)"
+        (statusChanged)="onStatusChanged($event)"></app-task-list>
+    
+    <router-outlet></router-outlet>
+</section>

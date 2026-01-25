@@ -1,0 +1,16 @@
+<section class="page">
+    <a class="btn" routerLink="/tasks">Back to list</a>
+
+    @if (task(); as t) {
+    <h2 class="page__title">Task: {{ t.title }}</h2>
+    <p>ID: {{ t.id }}</p>
+    <p>Status: {{ t.status }}</p>
+
+    @if (t.description) {
+    <p>Description: {{ t.description }}</p>
+    }
+    } @else {
+    <h2 class="page__title">Task not found</h2>
+    <p>Redirect should have happened. If you see this, route config/resolver wiring check করো।</p>
+    }
+</section>

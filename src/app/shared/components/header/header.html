@@ -4,8 +4,12 @@
     </div>
 
     <nav class="nav">
-        <a class="nav__link" routerLink="/">Home</a>
-        <a class="nav__link" routerLink="/tasks">Tasks</a>
-        <a class="nav__link" routerLink="/about">About</a>
+        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+            Home
+        </a>
+    
+        <a routerLink="/about" routerLinkActive="active">About</a>
+        <a routerLink="/tasks" routerLinkActive="active">Tasks</a>
+        <a routerLink="/reports">Reports</a>
     </nav>
 </header>

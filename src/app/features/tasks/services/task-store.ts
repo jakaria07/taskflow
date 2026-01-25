@@ -1,16 +1,18 @@
 import { Injectable } from '@angular/core';
+import { BehaviorSubject, Observable, map } from 'rxjs';
 import { Task, TaskStatus } from '../../../../shared/models/task.model';
 
 export interface TaskCreateRequest {
   title: string;
   description?: string;
+  tags?: string[];
 }
 
 @Injectable({
   providedIn: 'root',
 })
 export class TaskStoreService {
-  private tasks: Task[] = [
+  private readonly tasksSubject = new BehaviorSubject<Task[]>([
     {
       id: this.createId(),
       title: 'Install Node + Angular CLI',
@@ -19,18 +21,27 @@ export class TaskStoreService {
     },
     {
       id: this.createId(),
-      title: 'Move state into a service',
-      description: 'So UI stays clean and testable',
+      title: 'Learn RxJS streams',
+      description: 'So UI can react automatically',
       status: 'doing',
       createdAtIso: new Date().toISOString(),
     },
-  ];
+  ]);
 
-  getAll(): Task[] {
-    return this.tasks;
-  }
+  readonly tasks$: Observable<Task[]> = this.tasksSubject.asObservable();
 
-  create(req: TaskCreateRequest): Task {
+  readonly counts$ = this.tasks$.pipe(
+    map((tasks) => ({
+      total: tasks.length,
+      todo: tasks.filter((t) => t.status === 'todo').length,
+      doing: tasks.filter((t) => t.status === 'doing').length,
+      done: tasks.filter((t) => t.status === 'done').length,
+    }))
+  );
+
+  create(req: TaskCreateRequest): void {
+    const tasks = this.tasksSubject.value;
+
     const newTask: Task = {
       id: this.createId(),
       title: req.title,
@@ -39,16 +50,18 @@ export class TaskStoreService {
       createdAtIso: new Date().toISOString(),
     };
 
-    this.tasks = [newTask, ...this.tasks];
-    return newTask;
+    // immutability: new array reference
+    this.tasksSubject.next([newTask, ...tasks]);
   }
 
   delete(id: string): void {
-    this.tasks = this.tasks.filter((t) => t.id !== id);
+    const tasks = this.tasksSubject.value;
+    this.tasksSubject.next(tasks.filter((t) => t.id !== id));
   }
 
   setStatus(id: string, status: TaskStatus): void {
-    this.tasks = this.tasks.map((t) => (t.id === id ? { ...t, status } : t));
+    const tasks = this.tasksSubject.value;
+    this.tasksSubject.next(tasks.map((t) => (t.id === id ? { ...t, status } : t)));
   }
 
   private createId(): string {

@@ -1,0 +1,19 @@
+<section class="page">
+    <a class="btn" routerLink="../">Back</a>
+
+    <h2 class="page__title">Edit Task (Demo)</h2>
+
+    <label class="field">
+        <span>Title</span>
+        <input type="text" [value]="titleDraft()"
+            (input)="titleDraft.set(($any($event.target).value ?? '').toString())" />
+    </label>
+
+    @if (isDirty()) {
+    <p>Unsaved changes: YES</p>
+    } @else {
+    <p>Unsaved changes: NO</p>
+    }
+
+    <button class="btn" type="button" (click)="onReset()">Reset</button>
+</section>
