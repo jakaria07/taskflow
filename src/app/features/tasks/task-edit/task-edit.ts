@@ -1,5 +1,6 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { TaskEditDraftService } from './task-edit-draft';
 
 @Component({
   selector: 'app-task-edit',
@@ -9,17 +10,13 @@ import { RouterLink } from '@angular/router';
   styleUrl: './task-edit.scss',
 })
 export class TaskEditComponent {
-  private readonly initialTitle = 'Demo title';
-
-  readonly titleDraft = signal<string>(this.initialTitle);
-
-  readonly isDirty = computed(() => this.titleDraft().trim() !== this.initialTitle.trim());
+  readonly draft = inject(TaskEditDraftService);
 
   canLeave(): boolean {
-    return !this.isDirty();
+    return this.draft.canLeave();
   }
 
   onReset(): void {
-    this.titleDraft.set(this.initialTitle);
+    this.draft.reset();
   }
 }

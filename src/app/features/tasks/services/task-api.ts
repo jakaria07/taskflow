@@ -1,6 +1,7 @@
-import { Injectable } from '@angular/core';
-import { Observable, delay, of, map } from 'rxjs';
+import { Injectable, inject } from '@angular/core';
+import { Observable, delay, of } from 'rxjs';
 import { Task } from '../../../../shared/models/task.model';
+import { TASKFLOW_API_BASE_URL } from '../../../shared/tokens/api-base-url.token';
 
 const MOCK_TASKS: Task[] = [
   {
@@ -16,27 +17,37 @@ const MOCK_TASKS: Task[] = [
     status: 'doing',
     createdAtIso: new Date().toISOString(),
   },
+  // Add one more so you can test details page
+  {
+    id: 't3',
+    title: 'Mock: Implement Task Details page',
+    description: 'Resolver + details component',
+    status: 'done',
+    createdAtIso: new Date().toISOString(),
+  }
 ];
 
 @Injectable({
   providedIn: 'root',
 })
 export class TaskApiService {
+  private readonly baseUrl = inject(TASKFLOW_API_BASE_URL);
   getAll(): Observable<Task[]> {
     return of(MOCK_TASKS).pipe(delay(400));
   }
-  
+
+  // ── Add this method for the resolver ──
   getById(id: string): Observable<Task> {
-    return of(MOCK_TASKS).pipe(
+    const task = MOCK_TASKS.find(t => t.id === id);
+
+    if (task) {
+      return of(task).pipe(delay(300)); // simulate network
+    }
+
+    // Simulate 404 — resolver will catch and redirect
+    return of(null as any).pipe(
       delay(300),
-      map((tasks) => {
-        const task = tasks.find((t) => t.id === id);
-        if (!task) {
-          throw new Error('Task not found');
-        }
-        return task;
-      })
+      // You can throw error here instead if you prefer
     );
   }
-
 }
